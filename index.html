@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨龍騰 B1 L1 Firsts in Life 單片閃卡與造句練習</title>
+<style>
+:root{
+  --mBlue:#E2F1FF; --mPurple:#F3E8FF; --mPink:#FCE7F3; --mYellow:#FFFBEB;
+  --mGreen:#ECFDF5; --mMint:#D9F7EF; --mPeach:#FFEAD8;
+  --coffee:#4A3E3D; --coffeeL:#6B5A59; --bg:#FFFDF9;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Microsoft JhengHei","Heiti TC","Segoe UI",sans-serif;
+  color:var(--coffee);
+  background:
+    radial-gradient(circle at 10% 0%, #FFF1F7 0%, transparent 45%),
+    radial-gradient(circle at 90% 10%, #E7F3FF 0%, transparent 45%),
+    radial-gradient(circle at 50% 100%, #F1FFF6 0%, transparent 50%),
+    var(--bg);
+  min-height:100vh;
+  padding-bottom:160px;
+  -webkit-text-size-adjust:100%;
+}
+#fireworksCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;}
+
+/* ===== 標題列（只有一行高，頁籤收進浮動選單） ===== */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:2px solid #F0E4F7;
+  padding:8px 12px;
+  transition:transform .3s ease;
+}
+header.hide{transform:translateY(-110%);}
+.hrow{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:10px;}
+h1.title{
+  font-size:15px;margin:0;font-weight:800;line-height:1.3;flex:1;
+  background:linear-gradient(90deg,#EC4899,#8B5CF6,#3B82F6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+@media(min-width:700px){h1.title{font-size:20px;}}
+.menu-btn{
+  flex:0 0 auto;border:none;cursor:pointer;font-weight:800;font-size:14px;
+  padding:8px 14px;border-radius:999px;color:var(--coffee);
+  background:linear-gradient(90deg,var(--mYellow),var(--mPink));
+  box-shadow:0 3px 10px rgba(236,72,153,.18);
+}
+#menuPanel{
+  display:none;position:absolute;right:12px;top:100%;margin-top:6px;
+  background:#fff;border:2px solid var(--mPurple);border-radius:18px;
+  box-shadow:0 14px 34px rgba(74,62,61,.18);padding:10px;z-index:55;min-width:230px;
+}
+#menuPanel.open{display:block;}
+#menuPanel button{
+  display:block;width:100%;text-align:left;margin:4px 0;padding:10px 14px;
+  border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;
+  background:var(--mBlue);color:var(--coffee);
+}
+#menuPanel button.alt{background:var(--mPink);}
+#menuPanel button.alt2{background:var(--mYellow);}
+#menuPanel button.active{background:linear-gradient(90deg,#A5D8FF,#D8B4FE);}
+
+main{max-width:1000px;margin:0 auto;padding:14px;}
+
+#hero{
+  overflow:hidden;max-height:900px;transition:all .5s ease;
+  background:linear-gradient(120deg,var(--mYellow),var(--mPink),var(--mBlue));
+  border-radius:24px;padding:22px;margin-bottom:16px;border:2px solid #fff;
+  box-shadow:0 10px 26px rgba(74,62,61,.08);text-align:center;
+}
+#hero.collapsed{max-height:0;padding:0;margin:0;opacity:0;border-width:0;}
+#hero h2{font-size:20px;margin:6px 0 10px;}
+#hero p{font-size:14px;line-height:1.9;color:var(--coffeeL);margin:0 auto 14px;max-width:640px;}
+.pill{display:inline-block;background:rgba(255,255,255,.9);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.btn{
+  border:none;cursor:pointer;font-weight:800;border-radius:16px;padding:11px 18px;
+  font-size:14px;color:var(--coffee);background:#fff;box-shadow:0 4px 12px rgba(74,62,61,.12);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(74,62,61,.18);}
+.btn:active{transform:translateY(1px);}
+.btn-dark{background:linear-gradient(90deg,#F472B6,#A78BFA);color:#fff;}
+
+.selwrap{text-align:center;margin-bottom:14px;}
+select{
+  width:100%;max-width:440px;padding:10px 14px;border-radius:14px;border:2px solid var(--mPurple);
+  font-weight:800;color:var(--coffee);background:#fff;font-size:14px;
+}
+.flip{perspective:1200px;width:100%;max-width:560px;margin:0 auto;height:430px;cursor:pointer;}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+.flip.flipped .flip-in{transform:rotateY(180deg);}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:26px;border:5px solid #fff;padding:18px;display:flex;flex-direction:column;
+  box-shadow:0 14px 30px rgba(74,62,61,.14);
+}
+.front{background:linear-gradient(150deg,var(--mBlue),var(--mMint));}
+.back{background:linear-gradient(150deg,var(--mPink),var(--mPurple));transform:rotateY(180deg);overflow-y:auto;}
+.tagrow{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;}
+.tag{background:rgba(255,255,255,.85);padding:4px 12px;border-radius:999px;}
+.word{font-size:30px;font-weight:900;margin:auto 0;text-align:center;word-break:break-word;}
+.word small{display:block;font-size:13px;font-weight:700;color:var(--coffeeL);margin-top:10px;}
+.box{background:rgba(255,255,255,.88);border-radius:16px;padding:10px 12px;margin-top:9px;text-align:left;}
+.box b{font-size:11px;display:block;margin-bottom:3px;}
+.box p{margin:0;font-size:14px;line-height:1.7;}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:560px;margin:16px auto 0;}
+
+.card{background:#fff;border-radius:24px;padding:18px;margin-bottom:14px;border:2px solid var(--mPurple);box-shadow:0 8px 22px rgba(74,62,61,.07);}
+.statbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(90deg,var(--mBlue),var(--mPurple),var(--mPink));border-radius:22px;padding:12px;margin-bottom:12px;}
+.stat{background:rgba(255,255,255,.92);border-radius:14px;padding:7px 14px;text-align:center;font-weight:800;font-size:13px;min-width:88px;}
+.stat span.n{display:block;font-size:19px;font-weight:900;color:#DB2777;}
+.rulebar{background:var(--mGreen);border:2px solid #BBF7D0;border-radius:18px;padding:10px 14px;font-size:12.5px;font-weight:700;line-height:1.8;color:var(--coffeeL);margin-bottom:12px;}
+textarea{width:100%;border-radius:16px;border:2px solid #E9D5FF;padding:12px;font-size:16px;font-weight:700;color:var(--coffee);font-family:inherit;}
+textarea:focus{outline:none;border-color:#F9A8D4;}
+.hintbox{background:rgba(255,255,255,.95);border:2px solid #FDE68A;border-radius:16px;padding:12px;margin-bottom:10px;}
+.diag{display:grid;grid-template-columns:1fr;gap:8px;}
+@media(min-width:700px){.diag{grid-template-columns:repeat(3,1fr);}}
+.dbox{border-radius:14px;padding:10px;font-size:12.5px;font-weight:700;border:1px solid #E5E7EB;background:#F9FAFB;line-height:1.7;}
+.ok{background:#F0FDF4;border-color:#BBF7D0;color:#15803D;}
+.bad{background:#FEF2F2;border-color:#FECACA;color:#B91C1C;}
+.cmp{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px;}
+@media(min-width:700px){.cmp{grid-template-columns:repeat(3,1fr);}}
+.cmp>div{border-radius:16px;padding:12px;font-size:14px;line-height:1.7;}
+.c1{background:#FDF2F8;border:1px solid #FBCFE8;}
+.c2{background:#F0FDF4;border:1px solid #BBF7D0;}
+.c3{background:#EFF6FF;border:1px solid #BFDBFE;}
+mark{background:#FEF08A;color:#DB2777;border-radius:4px;padding:0 3px;font-weight:800;}
+.delta{padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px;}
+.plus{background:#DCFCE7;color:#15803D;}
+.minus{background:#FCE7F3;color:#BE185D;}
+.hidden{display:none!important;}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--coffee);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;font-size:13px;z-index:70;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:88vw;text-align:center;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+.pop{animation:pop .5s ease;display:inline-block;}
+.rev{border-radius:20px;padding:16px;border:2px solid;margin-bottom:12px;}
+.rev.good{border-color:#BBF7D0;background:#F7FEF9;}
+.rev.warn{border-color:#FBCFE8;background:#FFF7FB;}
+h3.sec{font-size:17px;font-weight:900;margin:18px 0 10px;}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #DDD6FE;border-top-color:#8B5CF6;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<canvas id="fireworksCanvas"></canvas>
+
+<header id="hdr">
+  <div class="hrow">
+    <h1 class="title">🎨龍騰 B1 L1 Firsts in Life 單片閃卡與造句練習</h1>
+    <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)">☰ 選單</button>
+  </div>
+  <div id="menuPanel">
+    <button id="tab-flashcards" class="active" onclick="switchTab('flashcards')">🃏 閃卡自學模式</button>
+    <button id="tab-practice" class="alt" onclick="switchTab('practice')">✍️ 搭配詞造句遊戲</button>
+    <button class="alt2" onclick="toggleHero()">💡 顯示／隱藏 課程導言</button>
+    <button class="alt2" onclick="toggleScoreBar()">🏆 顯示／隱藏 計分列</button>
+  </div>
+</header>
+
+<main>
+  <section id="hero">
+    <span class="pill">👋 高一專屬自學好心情空間</span>
+    <h2>人生的第一次，也是英文句子的第一次 ✈️🎒</h2>
+    <p>歡迎來到 <b>Firsts in Life</b> 的自學互動空間！本課共收錄
+      <b>70 個單字、搭配詞與慣用語</b> 以及 <b>5 大當課句型</b>（that 名詞子句與感官動詞）。
+      先用 3D 閃卡建立印象，再到造句遊戲親自動手寫。造句遊戲採 <b>Kahoot! 計分</b>：
+      正確無誤 <b style="color:#15803D">+200 分</b>，有錯誤 <b style="color:#DB2777">−50 分</b>，累計計分，快來挑戰最高總分！</p>
+    <div class="hero-btns">
+      <button class="btn" onclick="startLearning('flashcards')">🚀 翻轉閃卡開始</button>
+      <button class="btn btn-dark" onclick="startLearning('practice')">💪 直接挑戰造句</button>
+    </div>
+  </section>
+
+  <!-- ========== 閃卡 ========== -->
+  <section id="section-flashcards">
+    <div class="selwrap">
+      <label style="display:block;font-size:13px;font-weight:800;margin-bottom:6px;">🏷️ 篩選學習分類：</label>
+      <select id="filter" onchange="filterCards()">
+        <option value="all">📚 全部內容 (75 項)</option>
+        <option value="vocabulary">1. 應用字彙 (1–45 題)</option>
+        <option value="idiom">2. 慣用語與片語 (46–58 題)</option>
+        <option value="recognize">3. 認字與補充 (59–70 題)</option>
+        <option value="grammar">4. 當課句型 (71–75 題)</option>
+      </select>
+    </div>
+
+    <div class="flip" id="flip" onclick="flipCard()">
+      <div class="flip-in">
+        <div class="face front">
+          <div class="tagrow"><span class="tag" id="f-pos">adj.</span><span class="tag" id="f-idx">1 / 75</span></div>
+          <div class="word"><span id="f-word">memorable</span><small>💡 點擊卡片翻看中文意思與例句</small></div>
+          <div style="text-align:center"><button class="btn" data-say="word">🔊 聽發音 (1.0x)</button></div>
+        </div>
+        <div class="face back">
+          <div class="tagrow"><span class="tag">中文與例句</span><span class="tag">BACK</span></div>
+          <h4 id="b-ch" style="text-align:center;font-size:20px;margin:10px 0 4px;color:#BE185D;">難忘的</h4>
+          <div class="box"><b style="color:#7C3AED">🎯 例句中的搭配詞／句型：</b>
+            <p style="font-weight:800" id="b-target">truly memorable</p>
+            <p style="font-size:12px;color:var(--coffeeL)" id="b-target-ch">（實在難忘）</p></div>
+          <div class="box"><b style="color:#2563EB">📝 課堂英文例句：</b><p style="font-style:italic" id="b-model">—</p></div>
+          <div class="box"><b style="color:#15803D">🌱 同義字／反義字／補充：</b><p id="b-syn">—</p></div>
+          <div style="text-align:center;margin-top:10px"><button class="btn" data-say="example">🔊 聽例句朗讀 (1.0x)</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="navrow">
+      <button class="btn" onclick="prevCard(event)">⏫ 上一個</button>
+      <button class="btn" onclick="flipCard(event)">🔄 翻轉</button>
+      <button class="btn" onclick="nextCard(event)">⏬ 下一個</button>
+    </div>
+  </section>
+
+  <!-- ========== 造句 ========== -->
+  <section id="section-practice" class="hidden">
+    <div class="statbar" id="scoreBar">
+      <div class="stat">學習輪次<span class="n" id="s-round">1</span>/ 5</div>
+      <div class="stat">本輪進度<span class="n" id="s-q">1</span>/ 10</div>
+      <div class="stat">本輪得分<span class="n" id="s-round-score">0</span>/ 2000</div>
+      <div class="stat">🏆 累計總分<span class="n" id="s-total">0</span></div>
+    </div>
+
+    <div class="rulebar">
+      🎮 Kahoot! 計分規則：造句正確無誤 <b style="color:#15803D">+200 分</b>；句子有錯誤 <b style="color:#DB2777">−50 分</b>（累計制，最低 0 分不扣為負分）。<br>
+      📌 動詞時態小提醒：目標搭配詞若為動詞，寫成過去式／過去分詞／現在分詞皆視為正確，不會被判定拼字錯誤喔！
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <span class="tag" style="background:var(--mPink);font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;" id="p-pos">adj.</span>
+          <h4 id="p-word" style="font-size:26px;margin:8px 0 4px;font-weight:900;">memorable</h4>
+          <p id="p-ch" style="margin:0;font-weight:800;color:var(--coffeeL);">中文翻譯：難忘的</p>
+        </div>
+        <button class="btn" data-say="model" style="flex:0 0 auto;font-size:12px;">🔊 聽範例音</button>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(140deg,#FFFDF5,#FFF7FB);border-color:#FDE68A;">
+      <div class="hintbox">
+        <b style="font-size:12px;color:#B45309;">💡 必須使用這個搭配詞或句型：</b>
+        <p id="p-target" style="margin:4px 0 0;font-size:18px;font-weight:900;">truly memorable</p>
+        <p id="p-target-ch" style="margin:2px 0 0;font-size:13px;color:var(--coffeeL);font-weight:700;">（實在難忘）</p>
+      </div>
+      <label style="font-weight:800;display:block;margin-bottom:6px;">✍️ 請用上面的搭配詞或句型試著造句吧！</label>
+      <textarea id="p-input" rows="3" placeholder="請在此打字輸入你的英文句子..."></textarea>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <span id="loading" class="hidden" style="font-size:13px;font-weight:800;color:#7C3AED;"><span class="spin"></span> 智慧診斷中…</span>
+        <button class="btn btn-dark" id="btn-submit" onclick="submitAnswer()">💌 送出批改</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="feedback">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h4 style="margin:0;font-size:19px;font-weight:900;"><span id="fb-emoji">🎉</span> <span id="fb-title">Excellent job!</span></h4>
+        <span class="delta plus" id="fb-delta">+200 分</span>
+      </div>
+      <p style="font-size:12px;font-weight:900;margin:14px 0 8px;">🔬 智慧型分析診斷明細：</p>
+      <div class="diag">
+        <div class="dbox" id="d-spell">📌【拼字檢查】<br><span id="d-spell-msg">符合常規 ✨</span></div>
+        <div class="dbox" id="d-gram">✍️【文法與結構】<br><span id="d-gram-msg">結構正確 ✨</span></div>
+        <div class="dbox" id="d-tense">🕒【時態與完整度】<br><span id="d-tense-msg">完整度良好 ✨</span></div>
+      </div>
+      <p id="fb-text" style="background:var(--mBlue);border-radius:16px;padding:12px;font-size:14px;font-weight:700;line-height:1.9;"></p>
+      <div class="cmp">
+        <div class="c1"><b style="font-size:12px;color:#DB2777;">💖 你的回答：</b><p id="cmp-user" style="margin:6px 0 0"></p></div>
+        <div class="c2"><b style="font-size:12px;color:#15803D;">✨ AI 智慧修正：</b><p id="cmp-fix" style="margin:6px 0 0;font-weight:800"></p>
+          <p id="cmp-sug" class="hidden" style="margin:8px 0 0;font-size:12.5px;background:#DCFCE7;border-radius:12px;padding:8px;line-height:1.8;"></p></div>
+        <div class="c3"><b style="font-size:12px;color:#1D4ED8;">📘 課文參考範例：</b><p id="cmp-model" style="margin:6px 0 0;font-style:italic"></p></div>
+      </div>
+      <div style="text-align:right;margin-top:12px;">
+        <button class="btn btn-dark" id="btn-next" onclick="nextQuestion()">下一題 ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 結算 ========== -->
+  <section id="section-review" class="hidden">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:34px;">🏆</div>
+      <h2 style="margin:6px 0;font-size:22px;">本學習輪次精彩大結算</h2>
+      <p style="font-weight:700;color:var(--coffeeL);font-size:13px;">辛苦了！每一次造句練習，都是人生中一個嶄新的 first ✨</p>
+    </div>
+
+    <div class="card" style="background:linear-gradient(120deg,var(--mYellow),var(--mPink),var(--mPurple));">
+      <div style="text-align:center;">
+        <p style="font-weight:900;margin:0;">🎉 本輪 Kahoot! 最終得分</p>
+        <div style="font-size:42px;font-weight:900;color:#DB2777;margin:6px 0;" id="r-score">0 / 2000</div>
+        <p style="font-weight:800;margin:0;">🏅 累計總分：<span id="r-total" style="color:#7C3AED;font-size:20px;">0</span></p>
+        <p style="font-weight:800;margin:8px 0 0;" id="r-grade"></p>
+      </div>
+      <div class="box" style="background:rgba(255,255,255,.92);margin-top:12px;">
+        <b style="color:#BE185D">💡 建議重點加強的單字或搭配詞：</b>
+        <ul id="r-weak" style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.9;font-weight:700;"></ul>
+      </div>
+      <div class="box" style="background:rgba(255,255,255,.92);">
+        <b style="color:#7C3AED">💖 老師給你的自學建議：</b>
+        <p id="r-sug" style="font-size:14px;line-height:1.9;"></p>
+      </div>
+    </div>
+
+    <h3 class="sec">📝 本輪作答與例句完全對照總覽</h3>
+    <div id="r-list"></div>
+
+    <div class="card" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="endSession()">🚪 結束本次學習</button>
+      <button class="btn btn-dark" onclick="startNextRound()">🔄 繼續挑戰下一輪</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ==========================================================
+   題庫：70 搭配詞（應用字彙 1-45／慣用語 46-58／認字補充 59-70）
+        + 5 當課句型（71-75）
+   ========================================================== */
+const collocationPool = [
+/* ===== 1. 應用字彙 (1-40) ===== */
+{id:1,category:"vocabulary",word:"memorable",pos:"adj.",ch:"難忘的",target:"truly memorable",target_ch:"實在難忘",syn:"同 unforgettable；good or special and thus worth remembering",model_answer:"The amazing white sand beaches, friendly people, and delicious food made our trip to Thailand truly memorable.",required_tokens:["memorable"]},
+{id:2,category:"vocabulary",word:"memorize",pos:"vt.",ch:"記憶；記住",target:"memorize texts",target_ch:"記住課文",syn:"memory n. 記憶；memorable adj. 難忘的",model_answer:"Nancy is good at memorizing texts within a very short period of time, but she usually forgets them after a few days.",required_tokens:["memorize"]},
+{id:3,category:"vocabulary",word:"memory",pos:"n. [C]",ch:"回憶；記憶",target:"bring back childhood memories",target_ch:"喚起童年回憶",syn:"複數 memories 表「回憶」",model_answer:"Laney's visit to her grandparents' home in Chiayi brought back childhood memories.",required_tokens:["memories"]},
+{id:4,category:"vocabulary",word:"memory",pos:"n. [C, U]",ch:"記憶力；記性",target:"have a good memory",target_ch:"記憶力很好",syn:"from memory 憑記憶；反 have a poor memory",model_answer:"Fiona has a really good memory. She can remember most of her best friends' phone numbers.",required_tokens:["memory"]},
+{id:5,category:"vocabulary",word:"memory",pos:"n. [U]",ch:"記憶",target:"from memory",target_ch:"憑記憶",syn:"= without looking at anything",model_answer:"The seven-year-old kid could tell the whole story from memory without looking at the page even once.",required_tokens:["from","memory"]},
+{id:6,category:"vocabulary",word:"reply",pos:"n. [C]",ch:"回答；回覆",target:"make a reply to",target_ch:"回覆某人",syn:"同 answer, response",model_answer:"The question was really hard, so Dylan thought for several seconds before he made a reply to the teacher.",required_tokens:["reply","to"]},
+{id:7,category:"vocabulary",word:"reply",pos:"n. [U]",ch:"回覆",target:"in reply to",target_ch:"回覆……",syn:"in reply to + N，常用於書信",model_answer:"In reply to your question about my health, I am feeling much better now.",required_tokens:["in","reply","to"]},
+{id:8,category:"vocabulary",word:"reply",pos:"vi.",ch:"回答；回覆",target:"reply to every email",target_ch:"回覆每封電子郵件",syn:"三態 reply-replied-replied；replying",model_answer:"Brad has the habit of replying to every email right after he reads it.",required_tokens:["reply","to"]},
+{id:9,category:"vocabulary",word:"reply",pos:"vt.",ch:"回答（說）",target:"reply that + S + V",target_ch:"回答說……",syn:"後接 that 名詞子句",model_answer:"The singer replied that he had nothing to say about his family problems.",required_tokens:["reply","that"]},
+{id:10,category:"vocabulary",word:"yell",pos:"vi.",ch:"大喊；大吼",target:"yell at sb.",target_ch:"對某人大吼",syn:"同 shout；to shout loudly or angrily",model_answer:"One neighbor called the police because George was yelling at his family in the middle of the night.",required_tokens:["yell","at"]},
+{id:11,category:"vocabulary",word:"perfect",pos:"adj.",ch:"完美的",target:"in perfect condition",target_ch:"處於完美狀態",syn:"with no mistakes or problems；同 flawless",model_answer:"John was very careful with his car, so it was still in perfect condition after five years of use.",required_tokens:["perfect","condition"]},
+{id:12,category:"vocabulary",word:"accidentally",pos:"adv.",ch:"意外地；不小心地",target:"accidentally spill",target_ch:"不小心潑灑",syn:"= by chance or by mistake；同 by accident",model_answer:"Sheila accidentally spilled coffee on her new dress, and it left a mark.",required_tokens:["accidentally"]},
+{id:13,category:"vocabulary",word:"accident",pos:"n. [C]",ch:"意外；事故",target:"a horrible car accident",target_ch:"可怕的車禍",syn:"by accident 意外地；同 crash",model_answer:"The horrible car accident took the lives of several children.",required_tokens:["accident"]},
+{id:14,category:"vocabulary",word:"accidental",pos:"adj.",ch:"意外的",target:"an accidental wrong turn",target_ch:"意外轉錯彎",syn:"accidentally adv. 意外地",model_answer:"An accidental wrong turn led us to a beautiful, undiscovered beach.",required_tokens:["accidental"]},
+{id:15,category:"vocabulary",word:"failure",pos:"n. [C]",ch:"失敗",target:"a total failure",target_ch:"徹底的失敗",syn:"fail v. 失敗；反 success",model_answer:"The meeting was a total failure since nothing was decided at all.",required_tokens:["failure"]},
+{id:16,category:"vocabulary",word:"failure",pos:"n. [U]",ch:"失敗",target:"end in failure",target_ch:"以失敗告終",syn:"反 end in success",model_answer:"Because of the terrible weather, the team's plan to have a picnic ended in failure.",required_tokens:["failure"]},
+{id:17,category:"vocabulary",word:"recall",pos:"vt.",ch:"記起；回想起",target:"recall that + S + V",target_ch:"回想起……",syn:"同 remember, recollect",model_answer:"Yvonne's grandmother recalled that she married the most handsome man in town at twenty.",required_tokens:["recall","that"]},
+{id:18,category:"vocabulary",word:"presentation",pos:"n. [C]",ch:"報告；介紹",target:"give a presentation on",target_ch:"就……作報告",syn:"present v. 呈現；presenter n. 報告者",model_answer:"Each student must give a presentation on one movie at the end of the semester.",required_tokens:["presentation","on"]},
+{id:19,category:"vocabulary",word:"present",pos:"vt.",ch:"提交",target:"present sth. to sb.",target_ch:"把某物提交給某人",syn:"presentation n. 報告",model_answer:"Hannah is going to present her report to her professor tomorrow.",required_tokens:["present","to"]},
+{id:20,category:"vocabulary",word:"present",pos:"vt.",ch:"授予；贈送",target:"present sb. with sth.",target_ch:"贈送某人某物",syn:"= give sb. sth.",model_answer:"Michelle presented her best friend with flowers at her birthday party.",required_tokens:["present","with"]},
+{id:21,category:"vocabulary",word:"skip",pos:"vt.",ch:"故意不參加；蹺（課）",target:"skip class",target_ch:"蹺課",syn:"三態 skip-skipped-skipped；skipping",model_answer:"I don't usually skip class because I don't like to fall behind my classmates.",required_tokens:["skip","class"]},
+{id:22,category:"vocabulary",word:"skip",pos:"vt.",ch:"略過；跳過",target:"skip the last part",target_ch:"略過最後一部分",syn:"同 leave out, omit",model_answer:"James was running out of time, so he skipped the last part of his talk.",required_tokens:["skip"]},
+{id:23,category:"vocabulary",word:"skip",pos:"vi.",ch:"跳到（某處）",target:"skip to",target_ch:"跳到……",syn:"skip to + 頁數／段落",model_answer:"Paul skipped to the second page of the magazine because the first page wasn't very interesting.",required_tokens:["skip","to"]},
+{id:24,category:"vocabulary",word:"ruin",pos:"vt.",ch:"破壞；毀壞",target:"be ruined by",target_ch:"被……毀壞",syn:"同 destroy, spoil",model_answer:"Mandy's sandcastle was suddenly ruined when a big wave splashed onto it.",required_tokens:["ruin"]},
+{id:25,category:"vocabulary",word:"ruin",pos:"n. [U]",ch:"破壞；毀壞；廢墟",target:"fall into ruin",target_ch:"淪為廢墟",syn:"in ruins 成為廢墟",model_answer:"Many temples, churches, and libraries in China fell into ruin during the period between 1966 and 1976.",required_tokens:["ruin"]},
+{id:26,category:"vocabulary",word:"embarrassed",pos:"adj.",ch:"尷尬的；難堪的",target:"be embarrassed about",target_ch:"對……感到尷尬",syn:"人當主詞；反 proud",model_answer:"Amy was really embarrassed about her mistake during the dance class, though nobody noticed it.",required_tokens:["embarrassed"]},
+{id:27,category:"vocabulary",word:"embarrassing",pos:"adj.",ch:"令人尷尬的",target:"an embarrassing situation",target_ch:"尷尬的狀況",syn:"事物當主詞，與 embarrassed 對照",model_answer:"Tina experienced an embarrassing situation when she fell asleep during the yoga class and the teacher had to wake her up.",required_tokens:["embarrassing"]},
+{id:28,category:"vocabulary",word:"embarrass",pos:"vt.",ch:"使尷尬；使難堪",target:"embarrass sb.",target_ch:"使某人尷尬",syn:"embarrassment n. 尷尬",model_answer:"Did I embarrass you when I told our friends that you and your classmate Ken used to be dating?",required_tokens:["embarrass"]},
+{id:29,category:"vocabulary",word:"embarrassment",pos:"n. [U]",ch:"尷尬；難堪",target:"to one's embarrassment",target_ch:"令某人尷尬的是",syn:"to one's + 情緒名詞 表「令某人……的是」",model_answer:"To Dave's embarrassment, he found that he was wearing his T-shirt inside out.",required_tokens:["embarrassment"]},
+{id:30,category:"vocabulary",word:"depressed",pos:"adj.",ch:"沮喪的；消沉的",target:"feel deeply depressed",target_ch:"感到非常沮喪",syn:"同 extremely sad；反 cheerful",model_answer:"Emilia felt deeply depressed after her smartphone was stolen.",required_tokens:["depressed"]},
+{id:31,category:"vocabulary",word:"depress",pos:"vt.",ch:"使沮喪；使消沉",target:"depress sb.",target_ch:"使某人沮喪",syn:"depressing adj. 令人沮喪的",model_answer:"The sudden death of her pet goldfish really depressed Cindy and her brother Tim.",required_tokens:["depress"]},
+{id:32,category:"vocabulary",word:"depression",pos:"n. [U]",ch:"沮喪；消沉",target:"a long period of deep depression",target_ch:"一段長時間的深度沮喪",syn:"depressed adj. 沮喪的",model_answer:"After a long period of deep depression, Amanda finally found happiness again.",required_tokens:["depression"]},
+{id:33,category:"vocabulary",word:"upset",pos:"vt.",ch:"使難過；使沮喪",target:"upset one's parents",target_ch:"使父母難過",syn:"三態 upset-upset-upset；upsetting",model_answer:"You shouldn't speak to your parents in an impolite way since you could upset them.",required_tokens:["upset"]},
+{id:34,category:"vocabulary",word:"upset",pos:"adj.",ch:"難過的；沮喪的",target:"be upset about",target_ch:"對……感到難過",syn:"= be upset over；同 unhappy",model_answer:"Kyle was deeply upset about not winning first place in the swimming race.",required_tokens:["upset","about"]},
+{id:35,category:"vocabulary",word:"reflect",pos:"vi.",ch:"認真思考；沉思",target:"reflect on",target_ch:"認真思考……",syn:"= think carefully about",model_answer:"Barbara spent a whole week reflecting on her college choice.",required_tokens:["reflect","on"]},
+{id:36,category:"vocabulary",word:"reflect",pos:"vt.",ch:"映出（影像等）",target:"reflect one's face",target_ch:"映出某人的臉",syn:"reflection n. 映出的影像",model_answer:"The lake was calm and reflected Tom's face when he looked down at the water.",required_tokens:["reflect"]},
+{id:37,category:"vocabulary",word:"reflection",pos:"n. [C]",ch:"映出的影像",target:"one's reflection in the mirror",target_ch:"某人在鏡中的影像",syn:"reflect v. 反射；映出",model_answer:"The funny little dog started barking wildly at its own reflection in the mirror.",required_tokens:["reflection"]},
+{id:38,category:"vocabulary",word:"remind",pos:"vt.",ch:"提醒；使想起",target:"remind sb. of sth.",target_ch:"提醒某人某事",syn:"remind sb. to V 提醒某人做某事",model_answer:"Ms. Chen reminded her students of the importance of checking their homework.",required_tokens:["remind","of"]},
+{id:39,category:"vocabulary",word:"realize",pos:"vt.",ch:"了解；領悟",target:"realize that + S + V",target_ch:"了解到……",syn:"英式拼法 realise",model_answer:"Matt suddenly realized that the time on his watch was wrong and that he was late for the meeting.",required_tokens:["realize","that"]},
+{id:40,category:"vocabulary",word:"realize",pos:"vt.",ch:"實現",target:"realize one's dream",target_ch:"實現某人的夢想",syn:"= make one's dream come true",model_answer:"The young woman finally realized her dream of visiting every country in the world by herself.",required_tokens:["realize","dream"]},
+{id:41,category:"vocabulary",word:"traditional",pos:"adj.",ch:"傳統的",target:"traditional dishes",target_ch:"傳統菜餚",syn:"tradition n. 傳統；反 modern",model_answer:"Bella lived in Mexico for several years and can cook several traditional Mexican dishes.",required_tokens:["traditional"]},
+{id:42,category:"vocabulary",word:"tradition",pos:"n. [C]",ch:"傳統",target:"the tradition of + V-ing",target_ch:"……的傳統",syn:"traditional adj. 傳統的",model_answer:"The tradition of giving red envelopes to children on Lunar New Year's Eve started thousands of years ago in China.",required_tokens:["tradition","of"]},
+{id:43,category:"vocabulary",word:"tradition",pos:"n. [U]",ch:"傳統",target:"by American tradition",target_ch:"根據美國的傳統",syn:"by tradition 按照傳統",model_answer:"By American tradition, a bride should not be seen by the groom in her wedding dress before the wedding.",required_tokens:["tradition"]},
+{id:44,category:"vocabulary",word:"fortunately",pos:"adv.",ch:"幸運地",target:"Fortunately, + S + V",target_ch:"幸運地，……",syn:"同 luckily；反 unfortunately",model_answer:"Fortunately, few people were hurt when the building fell down during the earthquake.",required_tokens:["fortunately"]},
+{id:45,category:"vocabulary",word:"fortunate",pos:"adj.",ch:"幸運的",target:"be fortunate to V",target_ch:"很幸運能……",syn:"同 lucky；反 unfortunate",model_answer:"We are fortunate to have clean drinking water in most homes in our country.",required_tokens:["fortunate"]},
+
+/* ===== 2. 慣用語與片語 (46-58) ===== */
+{id:46,category:"idiom",word:"the rest (of)",pos:"phr.",ch:"其餘（的……）",target:"the rest of",target_ch:"其餘的……",syn:"the remaining part of something or the others in a group",model_answer:"Daryl took a few bites of the cake and then gave the rest of it to his little sister.",required_tokens:["rest","of"]},
+{id:47,category:"idiom",word:"the rest of one's life",pos:"phr.",ch:"餘生",target:"for the rest of one's life",target_ch:"在往後的餘生",syn:"the rest 也可單獨使用，表「其餘的部分」",model_answer:"Vivian really enjoys teaching, and she would like to be a teacher for the rest of her life.",required_tokens:["rest","life"]},
+{id:48,category:"idiom",word:"in person",pos:"phr.",ch:"親自",target:"in person",target_ch:"親自；本人到場",syn:"being physically present somewhere；反 online",model_answer:"Deborah decided to visit the museum in person to see the paintings instead of looking at them online.",required_tokens:["in","person"]},
+{id:49,category:"idiom",word:"take...seriously",pos:"phr.",ch:"認真看待……",target:"take...seriously",target_ch:"認真看待……",syn:"反 take...lightly 不當一回事",model_answer:"Archie loves making fun of people, so don't take his words seriously.",required_tokens:["take","seriously"]},
+{id:50,category:"idiom",word:"take...lightly",pos:"phr.",ch:"不當一回事",target:"take...lightly",target_ch:"把……看得很輕",syn:"反 take...seriously 認真看待",model_answer:"Linda was not angered by Leo's joke; instead, she took it lightly.",required_tokens:["take","lightly"]},
+{id:51,category:"idiom",word:"take...personally",pos:"phr.",ch:"放在心上；覺得針對個人",target:"take...personally",target_ch:"覺得是針對自己",syn:"常用於 Don't take it personally.",model_answer:"Mr. Smith didn't mean to criticize anyone in particular. Don't take what he said personally.",required_tokens:["take","personally"]},
+{id:52,category:"idiom",word:"let...down",pos:"phr.",ch:"讓……失望",target:"let sb. down",target_ch:"讓某人失望",syn:"英文中較常用 let someone down 而非 let down someone",model_answer:"Roy promised his daughter that he would attend her school play, and he didn't let her down.",required_tokens:["let","down"]},
+{id:53,category:"idiom",word:"let one's hair down",pos:"phr.",ch:"放鬆一下",target:"let one's hair down",target_ch:"放鬆一下",syn:"同 relax, unwind",model_answer:"After a long week of work, Jenny decided to let her hair down and go to a concert with her friends.",required_tokens:["let","hair","down"]},
+{id:54,category:"idiom",word:"let one's guard down",pos:"phr.",ch:"放下防備",target:"let one's guard/defenses down",target_ch:"放下防備",syn:"= let one's defenses down",model_answer:"George is usually very serious; it was nice to see him let his guard down and have fun at the party.",required_tokens:["let","guard","down"]},
+{id:55,category:"idiom",word:"make sure",pos:"phr.",ch:"確保；確定",target:"make sure that + S + V",target_ch:"確保……",syn:"同 ensure",model_answer:"Please make sure that you don't go over the speed limit when you are driving.",required_tokens:["make","sure"]},
+{id:56,category:"idiom",word:"put...first",pos:"phr.",ch:"認為……最重要",target:"put...first",target_ch:"把……擺在第一位",syn:"to regard someone or something as the most important thing",model_answer:"Most parents put their children's needs first and want them to be happy and healthy.",required_tokens:["put","first"]},
+{id:57,category:"idiom",word:"dress up as",pos:"phr.",ch:"打扮成某種角色",target:"dress up as",target_ch:"打扮成……",syn:"接 as + 角色",model_answer:"Every Halloween, the young cousins dress up as their favorite cartoon characters.",required_tokens:["dress","up","as"]},
+{id:58,category:"idiom",word:"dress up in",pos:"phr.",ch:"穿上某種服裝",target:"dress up in",target_ch:"穿上……（服裝）",syn:"接 in + 服裝；單獨使用時表「盛裝」，可搭 for + 場合",model_answer:"On New Year's Eve, they chose to dress up in elegant suits and gowns for the gala.",required_tokens:["dress","up","in"]},
+
+/* ===== 3. 認字與補充 (59-70) ===== */
+{id:59,category:"recognize",word:"pajamas",pos:"n. pl.",ch:"睡衣",target:"in one's pajamas",target_ch:"穿著睡衣",syn:"英式拼法 pyjamas；恆為複數形",model_answer:"I never thought that I could take classes in my pajamas!",required_tokens:["pajamas"]},
+{id:60,category:"recognize",word:"Kahoot!",pos:"n.",ch:"一個線上遊戲化互動學習平臺",target:"play Kahoot!",target_ch:"玩 Kahoot!",syn:"課堂常用的即時搶答計分平臺",model_answer:"Our English teacher used Kahoot! to review the new words with the whole class.",required_tokens:["kahoot"]},
+{id:61,category:"recognize",word:"Quizlet",pos:"n.",ch:"一個透過單字卡等方式學習的應用程式",target:"study on Quizlet",target_ch:"用 Quizlet 學習",syn:"以 flashcards（單字卡）為主要學習方式",model_answer:"Ivy memorizes new words on Quizlet every night before she goes to bed.",required_tokens:["quizlet"]},
+{id:62,category:"recognize",word:"filter",pos:"n. [C]",ch:"濾鏡",target:"use a filter",target_ch:"使用濾鏡",syn:"filter 亦可作動詞，表「過濾」",model_answer:"The TikToker used a filter on her short video to make it look colorful.",required_tokens:["filter"]},
+{id:63,category:"recognize",word:"alien",pos:"n. [C]",ch:"外星人",target:"books featuring aliens",target_ch:"以外星人為主角的書",syn:"science fiction 科幻小說",model_answer:"Helen loves reading science fiction books, especially those featuring aliens.",required_tokens:["alien"]},
+{id:64,category:"recognize",word:"crash-and-burn",pos:"adj.",ch:"徹底失敗的",target:"a crash-and-burn experience",target_ch:"徹底失敗的經驗",syn:"由片語動詞 crash and burn 而來",model_answer:"The startup had a crash-and-burn experience in its first year, facing multiple challenges that nearly led to its closure.",required_tokens:["crash"]},
+{id:65,category:"recognize",word:"crash and burn",pos:"phr. v.",ch:"徹底失敗；一敗塗地",target:"crash and burn",target_ch:"徹底失敗",syn:"crash-and-burn adj. 徹底失敗的",model_answer:"Despite the actor's best efforts to give an impressive performance, in the end, he crashed and burned.",required_tokens:["crash","burn"]},
+{id:66,category:"recognize",word:"Seoul",pos:"n.",ch:"首爾（南韓的首都）",target:"travel to Seoul",target_ch:"到首爾旅行",syn:"South Korea 的首都",model_answer:"My first trip abroad was to Seoul, and the night markets there were amazing.",required_tokens:["seoul"]},
+{id:67,category:"recognize",word:"South Korea",pos:"n.",ch:"南韓",target:"study in South Korea",target_ch:"在南韓求學",syn:"Korean adj. 韓國（人）的；n. 韓語",model_answer:"Jason spent a whole summer studying in South Korea and made many new friends there.",required_tokens:["korea"]},
+{id:68,category:"recognize",word:"Korean",pos:"adj. / n.",ch:"韓國（人）的；韓語",target:"speak Korean",target_ch:"說韓語",syn:"South Korea n. 南韓",model_answer:"After watching so many dramas, Amy can speak Korean well enough to order food.",required_tokens:["korean"]},
+{id:69,category:"recognize",word:"kimchi",pos:"n. [U]",ch:"辛奇（韓式泡菜）",target:"traditional kimchi",target_ch:"傳統辛奇",syn:"南韓文化體育觀光部對韓式泡菜的華語標準譯名",model_answer:"The host family taught me how to make traditional kimchi in their kitchen.",required_tokens:["kimchi"]},
+{id:70,category:"recognize",word:"K-pop",pos:"n.",ch:"韓國流行音樂",target:"listen to K-pop",target_ch:"聽韓國流行音樂",syn:"K = Korean",model_answer:"Listening to K-pop every day made Nina want to visit Seoul in person.",required_tokens:["pop"]}
+];
+
+/* ===== 4. 當課句型 (71-75) ===== */
+const sentencePatternPool = [
+{id:71,category:"grammar",word:"that 名詞子句當受詞",pos:"pattern",ch:"S + V + that + S + V....",target:"think/know/believe/find that + S + V",target_ch:"認為／知道／相信／發現……",syn:"that 可省略；此類動詞有 think、know、believe、find 等",model_answer:"I think that Melissa is really outgoing and friendly.",required_tokens:["that"]},
+{id:72,category:"grammar",word:"that 名詞子句當補語",pos:"pattern",ch:"S + be + adj. + that + S + V",target:"be surprised/worried/sure/angry that + S + V",target_ch:"對……感到驚訝／擔心／確信／生氣",syn:"此類形容詞有 surprised、worried、sure、angry 等",model_answer:"Bonnie was surprised that I came to work late today.",required_tokens:["that"]},
+{id:73,category:"grammar",word:"and 連接兩個 that 子句",pos:"pattern",ch:"S + V + that + S + V and that + S + V",target:"... and that + S + V",target_ch:"……而且……（第二個 that 不可省略）",syn:"兩個 that 名詞子句以 and 連接時，第二個 that 不可省略",model_answer:"I know that Hans studied hard and that he got a very good grade on the test.",required_tokens:["and","that"]},
+{id:74,category:"grammar",word:"感官動詞 + 形容詞",pos:"pattern",ch:"S + look/taste/smell/sound/feel + adj.",target:"look/taste/smell/sound/feel + adj.",target_ch:"看起來／嚐起來／聞起來／聽起來／摸起來……",syn:"感官動詞後接形容詞，不接副詞",model_answer:"The lemon tastes sour, and the birds chirping outside sound pleasant.",required_tokens:[]},
+{id:75,category:"grammar",word:"感官動詞 + like + 名詞",pos:"pattern",ch:"S + look/taste/smell/sound/feel + like + N",target:"look/taste/smell/sound/feel + like + N",target_ch:"看起來／嚐起來／聞起來／聽起來／摸起來像……",syn:"like 後接名詞，不可接形容詞",model_answer:"The snow looks like cotton, and the lizard's skin feels like the bark of trees.",required_tokens:["like"]}
+];
+
+const fullDataset = [...collocationPool, ...sentencePatternPool];
+
+/* ========== Kahoot! 常數 ========== */
+const SCORE_CORRECT=200, SCORE_PENALTY=50, ROUND_MAX=2000;
+
+/* ========== SPA 狀態 ========== */
+let activeTab='flashcards', cardIdx=0, filtered=[...fullDataset];
+let currentRound=1, qIdx=0, roundScore=0, totalScore=0;
+let roundQuestions=[], testedColl=[], testedPat=[], report=[];
+
+/* ========== 選單 ========== */
+function toggleMenu(e){ if(e) e.stopPropagation();
+  const p=document.getElementById('menuPanel'), b=document.getElementById('menuBtn');
+  p.classList.toggle('open');
+  b.textContent = p.classList.contains('open') ? '✕ 關閉' : '☰ 選單';
+}
+function closeMenu(){
+  document.getElementById('menuPanel').classList.remove('open');
+  document.getElementById('menuBtn').textContent='☰ 選單';
+}
+document.addEventListener('click',e=>{
+  const p=document.getElementById('menuPanel');
+  if(p.classList.contains('open') && !p.contains(e.target) && e.target.id!=='menuBtn') closeMenu();
+});
+function toggleHero(){ document.getElementById('hero').classList.toggle('collapsed'); closeMenu(); }
+function collapseHero(){ document.getElementById('hero').classList.add('collapsed'); }
+function toggleScoreBar(){ document.getElementById('scoreBar').classList.toggle('hidden'); closeMenu(); }
+function startLearning(t){ collapseHero(); switchTab(t); }
+
+function switchTab(name){
+  activeTab=name; closeMenu(); collapseHero();
+  ['flashcards','practice'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+  });
+  document.getElementById('section-flashcards').classList.add('hidden');
+  document.getElementById('section-practice').classList.add('hidden');
+  document.getElementById('section-review').classList.add('hidden');
+  if(name==='flashcards'){ document.getElementById('section-flashcards').classList.remove('hidden'); }
+  else{
+    if(qIdx>=10) document.getElementById('section-review').classList.remove('hidden');
+    else document.getElementById('section-practice').classList.remove('hidden');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 捲動超過 150px 自動收起標題列與選單，避免遮住作答區 */
+let lastY=0;
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY, hdr=document.getElementById('hdr');
+  if(y>150 && y>lastY){ hdr.classList.add('hide'); closeMenu(); }
+  else hdr.classList.remove('hide');
+  if(y>150) collapseHero();
+  lastY=y;
+});
+
+/* ========== 閃卡 ========== */
+function filterCards(){
+  const v=document.getElementById('filter').value;
+  document.getElementById('flip').classList.remove('flipped');
+  filtered = v==='all' ? [...fullDataset] : fullDataset.filter(c=>c.category===v);
+  cardIdx=0; renderCard();
+}
+function renderCard(){
+  if(!filtered.length) return;
+  const c=filtered[cardIdx];
+  document.getElementById('f-pos').textContent=c.pos;
+  document.getElementById('f-word').textContent=c.word;
+  document.getElementById('f-idx').textContent=`${cardIdx+1} / ${filtered.length}`;
+  document.getElementById('b-ch').textContent=c.ch;
+  document.getElementById('b-target').textContent=c.target;
+  document.getElementById('b-target-ch').textContent=`（${c.target_ch}）`;
+  document.getElementById('b-model').textContent=c.model_answer;
+  document.getElementById('b-syn').textContent=(c.syn&&c.syn!=="—")?c.syn:"本項無同義／反義補充";
+}
+function flipCard(e){ if(e) e.stopPropagation(); document.getElementById('flip').classList.toggle('flipped'); }
+function prevCard(e){ if(e) e.stopPropagation();
+  document.getElementById('flip').classList.remove('flipped');
+  setTimeout(()=>{ cardIdx = cardIdx>0 ? cardIdx-1 : filtered.length-1; renderCard(); },150); }
+function nextCard(e){ if(e) e.stopPropagation();
+  document.getElementById('flip').classList.remove('flipped');
+  setTimeout(()=>{ cardIdx = cardIdx<filtered.length-1 ? cardIdx+1 : 0; renderCard(); },150); }
+
+/* ==========================================================
+   語音引擎（三層式，手機 Chrome / Safari 相容）
+   ========================================================== */
+let ttsUnlocked=false, voicesCache=[], audioEl=null;
+
+function getSynth(){
+  try{ return window.speechSynthesis || window.webkitSpeechSynthesis || null; }catch(e){ return null; }
+}
+function refreshVoices(){
+  const s=getSynth(); if(!s) return;
+  try{ const v=s.getVoices(); if(v && v.length) voicesCache=v; }catch(e){}
+}
+function pickEnVoice(){
+  if(!voicesCache.length) refreshVoices();
+  const en=voicesCache.filter(v=>v.lang && v.lang.toLowerCase().indexOf('en')===0);
+  if(!en.length) return null;
+  return en.find(v=>/en[-_]US/i.test(v.lang) && v.localService)
+      || en.find(v=>/en[-_]US/i.test(v.lang))
+      || en.find(v=>v.default) || en[0];
+}
+function unlockTTS(){
+  if(ttsUnlocked) return;
+  const s=getSynth(); if(!s) return;
+  try{
+    const u=new SpeechSynthesisUtterance('.');
+    u.volume=0; u.rate=1.0; u.lang='en-US';
+    s.speak(u);
+    ttsUnlocked=true;
+    refreshVoices();
+  }catch(e){}
+}
+['touchstart','pointerdown','mousedown','keydown'].forEach(ev=>{
+  document.addEventListener(ev,unlockTTS,{once:true,passive:true});
+});
+
+function playOnline(text){
+  try{
+    const src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text.slice(0,190));
+    if(!audioEl){ audioEl=new Audio(); audioEl.preload='auto'; }
+    audioEl.src=src;
+    audioEl.playbackRate=1.0;
+    const p=audioEl.play();
+    if(p && p.catch) p.catch(()=>{
+      showToast('⚠️ 無法朗讀：請下載本檔案後用 Chrome／Safari 開啟，並確認手機未開靜音。');
+    });
+  }catch(e){
+    showToast('⚠️ 無法朗讀：請下載本檔案後用 Chrome／Safari 開啟，並確認手機未開靜音。');
+  }
+}
+
+function chunkText(t){
+  if(t.length<=150) return [t];
+  const parts=[]; let cur='';
+  t.split(/([,.;!?])\s+/).forEach(seg=>{
+    if((cur+' '+seg).trim().length>150){ if(cur) parts.push(cur.trim()); cur=seg; }
+    else cur=(cur+' '+seg).trim();
+  });
+  if(cur) parts.push(cur.trim());
+  return parts.length?parts:[t];
+}
+
+function say(text){
+  if(!text) return;
+  const s=getSynth();
+  if(!s){ playOnline(text); return; }
+
+  let started=false, finished=false, retried=false;
+
+  const speakNow=()=>{
+    try{
+      if(s.speaking || s.pending) s.cancel();
+      const chunks=chunkText(text);
+      chunks.forEach((c,i)=>{
+        const u=new SpeechSynthesisUtterance(c);
+        u.lang='en-US'; u.rate=1.0; u.pitch=1; u.volume=1;
+        const v=pickEnVoice(); if(v) u.voice=v;
+        if(i===0){
+          u.onstart=()=>{ started=true; };
+          u.onerror=()=>{ if(!started && !finished){ finished=true; playOnline(text); } };
+        }
+        if(i===chunks.length-1) u.onend=()=>{ finished=true; };
+        s.speak(u);
+      });
+      setTimeout(()=>{ try{ if(s.paused) s.resume(); }catch(e){} },250);
+    }catch(e){ playOnline(text); }
+  };
+
+  speakNow();
+
+  setTimeout(()=>{
+    if(!started && !finished && !retried){
+      retried=true; refreshVoices(); speakNow();
+    }
+  },700);
+
+  setTimeout(()=>{
+    if(!started && !finished){ finished=true; playOnline(text); }
+  },2200);
+}
+
+function handleSayTap(e){
+  const btn=e.target.closest('[data-say]'); if(!btn) return;
+  e.stopPropagation();
+  if(e.type==='touchend') e.preventDefault();
+  unlockTTS();
+  const kind=btn.getAttribute('data-say');
+  if(kind==='word') say(filtered[cardIdx].word);
+  else if(kind==='example') say(filtered[cardIdx].model_answer);
+  else if(kind==='model') say(roundQuestions[qIdx].model_answer);
+}
+document.addEventListener('touchend',handleSayTap,{passive:false});
+document.addEventListener('click',handleSayTap);
+
+/* ========== 9 + 1 抽題 ========== */
+function shuffle(a){ const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+function setupRound(){
+  let avail=collocationPool.filter(i=>!testedColl.includes(i.id));
+  if(avail.length<9){ testedColl=[]; avail=[...collocationPool]; }
+  const picked=shuffle(avail).slice(0,9);
+  picked.forEach(i=>testedColl.push(i.id));
+  let ap=sentencePatternPool.filter(i=>!testedPat.includes(i.id));
+  if(!ap.length){ testedPat=[]; ap=[...sentencePatternPool]; }
+  const pat=shuffle(ap)[0]; testedPat.push(pat.id);
+  roundQuestions=[...picked,pat];
+}
+function renderQuestion(){
+  const q=roundQuestions[qIdx];
+  document.getElementById('s-round').textContent=currentRound;
+  document.getElementById('s-q').textContent=qIdx+1;
+  document.getElementById('s-round-score').textContent=roundScore;
+  document.getElementById('s-total').textContent=totalScore;
+  document.getElementById('p-pos').textContent=q.pos;
+  document.getElementById('p-word').textContent=q.word;
+  document.getElementById('p-ch').textContent='中文翻譯：'+q.ch;
+  document.getElementById('p-target').textContent=q.target;
+  document.getElementById('p-target-ch').textContent='（'+q.target_ch+'）';
+  const inp=document.getElementById('p-input'); inp.value=''; inp.disabled=false;
+  document.getElementById('btn-submit').disabled=false;
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('loading').classList.add('hidden');
+}
+
+/* ========== 動詞時態白名單（getVerbFormsForToken） ========== */
+const IRREGULAR={
+  receive:['received','receiving','receives'],
+  reply:['replied','replying','replies'],
+  recall:['recalled','recalling','recalls'],
+  present:['presented','presenting','presents'],
+  skip:['skipped','skipping','skips'],
+  ruin:['ruined','ruining','ruins'],
+  embarrass:['embarrassed','embarrassing','embarrasses'],
+  depress:['depressed','depressing','depresses'],
+  upset:['upsetting','upsets'],
+  reflect:['reflected','reflecting','reflects'],
+  remind:['reminded','reminding','reminds'],
+  realize:['realized','realizing','realizes','realised','realising','realises'],
+  memorize:['memorized','memorizing','memorizes','memorised','memorising'],
+  yell:['yelled','yelling','yells'],
+  spill:['spilled','spilt','spilling','spills'],
+  have:['has','had','having'],
+  get:['got','gotten','getting','gets'],
+  make:['made','making','makes'],
+  let:['letting','lets'],
+  cut:['cutting','cuts'],
+  buy:['bought','buying','buys'],
+  come:['came','coming','comes'],
+  look:['looked','looking','looks'],
+  live:['lived','living','lives'],
+  work:['worked','working','works'],
+  fool:['fooled','fooling','fools'],
+  hear:['heard','hearing','hears'],
+  take:['took','taken','taking','takes'],
+  put:['putting','puts'],
+  give:['gave','given','giving','gives'],
+  dress:['dressed','dressing','dresses'],
+  feel:['felt','feeling','feels'],
+  find:['found','finding','finds'],
+  think:['thought','thinking','thinks'],
+  know:['knew','known','knowing','knows'],
+  tell:['told','telling','tells'],
+  see:['saw','seen','seeing','sees'],
+  is:['am','are','was','were','be','been','being'],
+  be:['am','is','are','was','were','been','being'],
+  crash:['crashed','crashing','crashes'],
+  burn:['burned','burnt','burning','burns'],
+  taste:['tasted','tasting','tastes'],
+  smell:['smelled','smelt','smelling','smells'],
+  sound:['sounded','sounding','sounds'],
+  fall:['fell','fallen','falling','falls'],
+  speak:['spoke','spoken','speaking','speaks'],
+  memory:['memories'],
+  reflection:['reflections'],
+  accident:['accidents'],
+  tradition:['traditions'],
+  presentation:['presentations'],
+  alien:['aliens'],
+  filter:['filters'],
+  paw:['paws']
+};
+function getVerbFormsForToken(w){
+  const base=w.toLowerCase();
+  const set=new Set([base]);
+  (IRREGULAR[base]||[]).forEach(f=>set.add(f));
+  if(/e$/.test(base)){ set.add(base+'d'); set.add(base.slice(0,-1)+'ing'); set.add(base+'s'); }
+  else if(/[^aeiou]y$/.test(base)){ set.add(base.slice(0,-1)+'ied'); set.add(base+'ing'); set.add(base.slice(0,-1)+'ies'); }
+  else if(/^[a-z]{2,4}$/.test(base)&&/[aeiou][^aeiouwxy]$/.test(base)){
+    const d=base+base.slice(-1); set.add(d+'ed'); set.add(d+'ing'); set.add(base+'s'); set.add(base+'ed'); set.add(base+'ing');
+  }
+  else { set.add(base+'ed'); set.add(base+'ing'); set.add(base+'s'); set.add(base+'es'); }
+  return set;
+}
+function tokenMatched(token, studentLower, studentWords){
+  const t=token.toLowerCase().trim();
+  if(!t) return true;
+  if(studentLower.includes(t)) return true;
+  if(t.includes(' ')) return false;
+  const forms=getVerbFormsForToken(t);
+  return studentWords.some(w=>forms.has(w));
+}
+
+/* ========== Levenshtein ========== */
+function lev(a,b){
+  const m=[]; for(let i=0;i<=b.length;i++) m[i]=[i];
+  for(let j=0;j<=a.length;j++) m[0][j]=j;
+  for(let i=1;i<=b.length;i++) for(let j=1;j<=a.length;j++)
+    m[i][j] = b[i-1]===a[j-1] ? m[i-1][j-1] : Math.min(m[i-1][j-1]+1,m[i][j-1]+1,m[i-1][j]+1);
+  return m[b.length][a.length];
+}
+
+/* ==========================================================
+   智慧句子修正引擎（台灣高中英文寫作批改標準・離線 Heuristic）
+   目標：不只是加大寫與句點，而是真正把病句改成正確、達意的句子
+   ========================================================== */
+
+/* 規則庫：{re: 正規表達式, to: 替換, why: 繁體中文說明} */
+const REVISION_RULES=[
+  /* --- 1. be + 多餘動詞 + 過去分詞（連續兩個動詞堆疊）--- */
+  {re:/\b(was|were|is|am|are|been|being)\s+(slapped|hit|knocked|struck|beaten|kicked|pushed)\s+(paralyzed|paralysed|injured|hurt|wounded|killed|broken)\b/gi,
+   to:(m,be,v,pp)=>`${be} ${pp}`,
+   why:'被動語態只能有「be + 一個過去分詞」。原句把兩個過去分詞（如 slapped 與 paralyzed）疊在一起，語意與結構都不成立，已刪去多餘的動詞。'},
+  {re:/\b(was|were|is|am|are)\s+(\w+ed)\s+(\w+ed)\b/gi,
+   to:(m,be,a,b)=>`${be} ${b}`,
+   why:'一個 be 動詞後面只能接一個過去分詞。連續出現兩個 -ed 動詞時，請保留真正要表達的那一個。'},
+
+  /* --- 2. 身體部位／癱瘓的固定用法 --- */
+  {re:/\bparaly(z|s)ed\s+(for|in|on|at)\s+the\s+neck\b/gi,
+   to:'paralyzed from the neck down',
+   why:'「從脖子以下癱瘓」的固定說法是 be paralyzed from the neck down，不用 for / in the neck。'},
+  {re:/\bparaly(z|s)ed\s+(for|in|on|at)\s+the\s+(waist|chest|shoulders?)\b/gi,
+   to:(m,z,prep,part)=>`paralyzed from the ${part} down`,
+   why:'表示「自某部位以下癱瘓」須用 from the + 部位 + down。'},
+  {re:/\bhurt\s+(on|in)\s+his\s+(neck|leg|arm|back)\b/gi,
+   to:(m,prep,part)=>`hurt his ${part}`,
+   why:'hurt 為及物動詞，可直接接受詞（hurt his leg），不需要介系詞。'},
+
+  /* --- 3. 常見介系詞誤用 --- */
+  {re:/\barrive\s+to\b/gi,to:'arrive at',why:'arrive 後接地點須用 at（小地點）或 in（大地點），不用 to。'},
+  {re:/\bdiscuss\s+about\b/gi,to:'discuss',why:'discuss 為及物動詞，後面直接接受詞，不加 about。'},
+  {re:/\bmarried\s+with\b/gi,to:'married to',why:'「與某人結婚」為 be married to sb.，不用 with。'},
+  {re:/\bdepend\s+of\b/gi,to:'depend on',why:'depend 固定搭配 on。'},
+  {re:/\bin\s+the\s+morning\s+of\b/gi,to:'on the morning of',why:'指特定某一天的早上要用 on。'},
+  {re:/\blisten\s+(?!to)\b(?=\s*(music|the|a|him|her|me|them))/gi,to:'listen to ',why:'listen 為不及物動詞，後接受詞須加 to。'},
+  {re:/\breply\s+(?!to|that)\b(?=\s*(the|his|her|my|your|an?)\s)/gi,to:'reply to ',why:'reply 為不及物動詞，回覆某人／某事須加 to。'},
+  {re:/\byell\s+(?!at|to)\b(?=\s*(him|her|me|them|his|her|the)\s)/gi,to:'yell at ',why:'對某人大吼為 yell at sb.。'},
+  {re:/\bremind\s+(\w+)\s+about\b/gi,to:(m,o)=>`remind ${o} of`,why:'「使某人想起某事」為 remind sb. of sth.。'},
+
+  /* --- 4. 感官動詞與情緒形容詞 --- */
+  {re:/\b(look|looks|looked|taste|tastes|tasted|smell|smells|smelled|sound|sounds|sounded|feel|feels|felt)\s+(\w+ly)\b/gi,
+   to:(m,v,adv)=>`${v} ${adv.replace(/ly$/,'')}`,
+   why:'感官動詞（look / taste / smell / sound / feel）後面要接形容詞，不能接副詞。'},
+  {re:/\b(is|are|was|were|am|feel|feels|felt)\s+(embarrassing|depressing|boring|exciting|surprising)\s+(about|at|by)\b/gi,
+   to:(m,be,adj,prep)=>`${be} ${adj.replace(/ing$/,'ed')} ${prep}`,
+   why:'描述「人的感受」用 -ed 形容詞（embarrassed / depressed）；-ing 形容詞用來描述「事物」。'},
+
+  /* --- 4-2. 從屬子句誤當主詞：If/When... is a/an... --- */
+  {re:/^(if|when|while|because|although|though|since|unless)\s+(.+?)\s+(is|was)\s+(an?\s+[^.!?]+)([.!?]?)$/i,
+   to:(m,c,body,be,np,end)=>{
+     return 'It '+be+' '+np.trim()+' '+c.toLowerCase()+' '+body.trim()+(end||'.');
+   },
+   why:'以 If / When 開頭的從屬子句不能直接當主詞。正確結構是「It is + 名詞片語 + when/if + 主詞 + 動詞」，或把子句改成動名詞片語當主詞。'},
+
+  /* --- 4-3. 拉鍊、廁所等生活用語的正確說法 --- */
+  {re:/\byour\s+zippers?\s+(open|opens)\b/gi,to:'your zipper is open',
+   why:'「拉鍊沒拉」的英文是 one\u2019s zipper is open（或 is undone），zipper 為單數並需要 be 動詞。'},
+  {re:/\b(at|on)\s+the\s+lavatory\b/gi,to:'in the restroom',
+   why:'廁所日常用 restroom / bathroom，且位置介系詞用 in the restroom，不用 at the lavatory。'},
+  {re:/\bwake\s+up\s+(at|on)\s+the\s+(restroom|bathroom|toilet)\b/gi,to:(m,prep,room)=>'wake up in the '+room,
+   why:'表示「在某空間內」要用 in，不用 at / on。'},
+
+  /* --- 4-4. 所有格漏了 ' 符號：his parents advice → his parents' advice --- */
+  {re:/\b(parents|friends|students|teachers|classmates|brothers|sisters|neighbors|kids|children|men|women|people)\s+(advice|opinions?|words?|help|support|needs?|ideas?|house|car|home|room|voices?|feelings?|expectations?)\b/gi,
+   to:(m,owner,thing)=>(/^(children|men|women|people)$/i.test(owner)?owner+"'s":owner+"'")+' '+thing,
+   why:'名詞當所有格必須加上撇號：複數名詞加 \u2019（parents\u2019 advice），不規則複數加 \u2019s（children\u2019s books）。'},
+
+  /* --- 4-5. 被動語態漏掉 be 動詞 --- */
+  {re:/\b(it|he|she|this|that)\s+(regarded|considered|treated|seen|viewed|known|described|thought of)\s+as\b/gi,
+   to:(m,sub,pp)=>sub+' was '+pp+' as',
+   why:'被動語態必須是「be + 過去分詞」。原句缺少 be 動詞，例如 it was regarded as，不能只寫 it regarded as。'},
+  {re:/\b(they|we|you)\s+(regarded|considered|treated|seen|viewed|known|described)\s+as\b/gi,
+   to:(m,sub,pp)=>sub+' were '+pp+' as',
+   why:'複數主詞的被動語態為「were + 過去分詞」，原句缺少 be 動詞。'},
+
+  /* --- 4-6. 抽象名詞前多餘的定冠詞 --- */
+  {re:/\bthe\s+(words|advice|encouragement|help|support|kindness|honesty|patience)\s+of\s+(encouragement|advice|support|kindness|wisdom)\b/gi,
+   to:(m,a,b)=>a+' of '+b,
+   why:'泛指的抽象名詞片語（words of encouragement）前面不加定冠詞 the。'},
+
+  /* --- 5. 冠詞、大小寫與基本標點 --- */
+  {re:/\ba\s+(?=[aeiou])/gi,to:'an ',why:'母音開頭的字前面要用 an。'},
+  {re:/\s+([,.!?])/g,to:'$1',why:'標點符號前不留空格。'},
+  {re:/\s{2,}/g,to:' ',why:'刪去多餘的空白。'}
+];
+
+/* 可數名詞清單：出現在「數量詞 + 單數」時自動補 s */
+const COUNTABLE_NOUNS=['coin','ticket','book','apple','dollar','friend','minute','hour','day','week','month','year',
+'question','mistake','photo','picture','card','seat','page','student','classmate','chair','shoe','sock','egg','cookie',
+'pen','pencil','box','class','idea','reason','way','thing','item','bag','key','plate','sandwich','snack','coupon',
+'note','word','sentence','present','gift','flower','candle','balloon','memory','story','song','game','movie','dish',
+'bottle','cup','glass','spoon','fork','towel','shirt','dress','hat','room','house','car','bike','tree','bird','dog','cat'];
+const QUANTIFIERS=/(?:enough|many|several|a\s+few|few|some|two|three|four|five|six|seven|eight|nine|ten|dozens\s+of|lots\s+of|a\s+lot\s+of|plenty\s+of|both|too\s+many|how\s+many|a\s+couple\s+of)/i;
+
+function pluralize(n){
+  if(/(s|x|ch|sh)$/i.test(n)) return n+'es';
+  if(/[^aeiou]y$/i.test(n)) return n.slice(0,-1)+'ies';
+  if(/(f)$/i.test(n)) return n.slice(0,-1)+'ves';
+  if(/fe$/i.test(n)) return n.slice(0,-2)+'ves';
+  return n+'s';
+}
+function fixCountablePlural(text){
+  let changed=false, out=text, fixedWords=[];
+  COUNTABLE_NOUNS.forEach(n=>{
+    const re=new RegExp('\\b('+QUANTIFIERS.source+')(\\s+(?:\\w+ly\\s+)?(?:\\w+\\s+)?)\\b('+n+')\\b','gi');
+    out=out.replace(re,(m,q,mid,noun)=>{
+      const plu=pluralize(noun);
+      changed=true;
+      if(fixedWords.indexOf(noun+' → '+plu)<0) fixedWords.push(noun+' → '+plu);
+      return q+mid+(noun[0]===noun[0].toUpperCase()?plu.charAt(0).toUpperCase()+plu.slice(1):plu);
+    });
+  });
+  return {text:out,changed:changed,
+    why: changed ? ('可數名詞在數量詞（enough / many / several / two 等）之後必須用複數：'+fixedWords.join('、')+'。') : ''};
+}
+
+/* 常見不規則動詞：過去式 → 原形／第三人稱，供時態一致性修正使用 */
+const PAST_TO_PRESENT={woke:'wake',went:'go',came:'come',saw:'see',took:'take',ate:'eat',got:'get',
+left:'leave',found:'find',told:'tell',knew:'know',thought:'think',felt:'feel',made:'make',gave:'give',
+heard:'hear',ran:'run',wrote:'write',spoke:'speak',broke:'break',forgot:'forget',stood:'stand',sat:'sit'};
+
+function fixTenseMix(text){
+  const low=text.toLowerCase();
+  /* 主要子句是現在式（is / are / am）時，從屬子句不應出現過去式動詞 */
+  const hasPresent=/\b(is|are|am)\b/.test(low);
+  if(!hasPresent) return {changed:false,text:text,why:''};
+  let changed=false, pairs=[], out=text;
+  Object.keys(PAST_TO_PRESENT).forEach(pastForm=>{
+    const re=new RegExp('\\b'+pastForm+'\\b','gi');
+    if(re.test(out)){
+      re.lastIndex=0;
+      out=out.replace(re,PAST_TO_PRESENT[pastForm]);
+      changed=true;
+      if(pairs.indexOf(pastForm+' → '+PAST_TO_PRESENT[pastForm])<0) pairs.push(pastForm+' → '+PAST_TO_PRESENT[pastForm]);
+    }
+  });
+  return {changed:changed,text:out,
+    why: changed ? ('時態前後不一致：主要子句用現在式（is / are），從屬子句卻用過去式，請統一時態：'+pairs.join('、')+'。') : ''};
+}
+
+function smartRevise(input){
+  let s=(input||'').trim();
+  const notes=[];
+  if(!s) return {corrected:'',notes:['請先寫出一個完整的英文句子喔！']};
+
+  REVISION_RULES.forEach(r=>{
+    if(r.re.test(s)){
+      r.re.lastIndex=0;
+      s=s.replace(r.re,r.to);
+      if(notes.indexOf(r.why)<0) notes.push(r.why);
+    }
+    r.re.lastIndex=0;
+  });
+
+  /* --- 時態一致性：主要子句現在式卻混用過去式動詞 --- */
+  const tn=fixTenseMix(s);
+  if(tn.changed){ s=tn.text; notes.push(tn.why); }
+
+  /* --- 可數名詞單複數：enough coin → enough coins --- */
+  const pl=fixCountablePlural(s);
+  if(pl.changed){ s=pl.text; notes.push(pl.why); }
+
+  /* 主要動詞檢查：關代碎片 */
+  const low=s.toLowerCase(), words=low.split(/\s+/);
+  if(/\b(which|who|that)\b/.test(low) && words.length<12 &&
+     !/\b(is|are|was|were|has|have|does|do|can|could|will|would|should|might|am)\b/.test(low)){
+    notes.push('使用 which / who / that 帶出形容詞子句後，主要子句仍需要一個主要動詞，否則整句只是名詞片語，不算完整句子喔。');
+  }
+
+  /* 大小寫與句尾標點（最後才做，不列為文法錯誤） */
+  s=s.replace(/\bi\b/g,'I');
+  s=s.charAt(0).toUpperCase()+s.slice(1);
+  if(!/[.!?]$/.test(s)) s+='.';
+
+  return {corrected:s,notes:notes};
+}
+
+/* 相容舊介面 */
+function localCorrect(input,target){
+  const r=smartRevise(input);
+  return {
+    corrected:r.corrected||target,
+    explanation: r.notes.length ? r.notes.join('　') : '這是系統為您提供的基礎修正建議，讓句子更符合文法常規喔！',
+    notes:r.notes
+  };
+}
+
+/* ==========================================================
+   AI 線上批改（Claude API）＋ 離線雙保險
+   指令：revise the sentence students made grammatically correct one,
+        and efficient in the meaning. 且不得稱讚仍有錯誤的句子。
+   若無網路、無 API 金鑰或呼叫失敗，全部由本地引擎 smartRevise 接手。
+   ========================================================== */
+const CLAUDE_API_URL='https://api.anthropic.com/v1/messages';
+const CLAUDE_MODEL='claude-sonnet-4-6';
+const AI_MAX_RETRY=3;
+
+function normalizeSentence(t){
+  return (t||'').toLowerCase().replace(/[.!?]+$/,'').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+function buildCorrectionPrompt(raw,q){
+  return 'You are a strict but kind senior high school English writing teacher in Taiwan.\n'
+    +'TASK: revise the sentence students made grammatically correct one, and efficient in the meaning.\n'
+    +'The student had to use this target collocation or pattern: "'+q.target+'" ('+q.target_ch+').\n'
+    +'Student sentence: "'+raw+'"\n\n'
+    +'STRICT RULES:\n'
+    +'1. Check countable/uncountable nouns, singular/plural (e.g. "enough coin" MUST become "enough coins"), articles, verb tense, subject-verb agreement, prepositions, word choice, punctuation and capitalization.\n'
+    +'2. Keep the target collocation in the revised sentence, and keep the student\'s original meaning; make the wording natural and efficient.\n'
+    +'3. NEVER praise a sentence that still contains any error. If you changed anything at all, you must clearly say what was wrong.\n'
+    +'4. If the sentence is already perfect, return it unchanged and set "explanation" to an empty string.\n'
+    +'5. The explanation MUST be written in Traditional Chinese (繁體中文), one or two short sentences, pointing out the exact error and the rule.\n\n'
+    +'Respond with RAW JSON only, no markdown, no backticks, in this exact form:\n'
+    +'{"corrected":"...","explanation":"..."}';
+}
+
+async function requestClaudeCorrection(raw,q){
+  for(let attempt=0;attempt<AI_MAX_RETRY;attempt++){
+    try{
+      const resp=await fetch(CLAUDE_API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:CLAUDE_MODEL,
+          max_tokens:1000,
+          messages:[{role:'user',content:buildCorrectionPrompt(raw,q)}]
+        })
+      });
+      if(!resp.ok) throw new Error('HTTP '+resp.status);
+      const data=await resp.json();
+      let text=(data.content||[]).map(i=>i.type==='text'?i.text:'').join('\n');
+      text=text.replace(/```json|```/g,'').trim();
+      const parsed=JSON.parse(text);
+      if(parsed && typeof parsed.corrected==='string' && parsed.corrected.trim()){
+        return {corrected:parsed.corrected.trim(),
+                explanation:(parsed.explanation||'').trim()};
+      }
+      return null;
+    }catch(e){
+      /* 指數退避後重試；三次皆失敗則交還本地引擎 */
+      await new Promise(r=>setTimeout(r,300*Math.pow(2,attempt)));
+    }
+  }
+  return null;   // ← 離線／失敗：全部由本地 smartRevise 接手
+}
+
+/* ========== 送出批改 ========== */
+async function submitAnswer(){
+  const raw=document.getElementById('p-input').value.trim();
+  if(!raw){ showToast('⚠️ 請先寫個句子再送出批改喔！'); return; }
+  const q=roundQuestions[qIdx];
+  const low=raw.toLowerCase().replace(/[.,!?;:"']/g,' ').replace(/\s+/g,' ').trim();
+  const words=low.split(' ');
+
+  document.getElementById('p-input').disabled=true;
+  document.getElementById('btn-submit').disabled=true;
+  document.getElementById('loading').classList.remove('hidden');
+
+  let spellErr=false, gramErr=false, short=false, missing=[];
+  let spellMsg='符合常規 ✨', gramMsg='結構正確 ✨', tenseMsg='完整度良好 ✨';
+
+  /* 拼字檢查：先查時態白名單，合法時態變化一律視為正確 */
+  q.target.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).forEach(tw=>{
+    if(tw.length<=3) return;
+    if(['sth','sb','one','adj','the','and'].includes(tw)) return;
+    if(tokenMatched(tw,low,words)) return;
+    words.forEach(sw=>{
+      if(sw.length>3){ const d=lev(tw,sw); if(d>0&&d<=2) spellErr=true; }
+    });
+  });
+
+  /* 關鍵字組完整度（同樣先查白名單） */
+  (q.required_tokens||[]).forEach(tk=>{
+    if(!tokenMatched(tk,low,words)) missing.push(tk);
+  });
+
+  if(words.length<5) short=true;
+
+  /* 關代碎片攔截 */
+  if(/\b(which|who|that)\b/.test(low) && words.length<12 &&
+     !/\b(is|are|was|were|has|have|does|do|can|could|will|would|should|might|am)\b/.test(low)){
+    gramErr=true;
+    gramMsg='⚠️ 關代子句結構需注意：使用 which/who/that 帶出形容詞子句後，主要子句還需要一個主要動詞，否則只算名詞片語喔！';
+  }
+
+  /* 當課句型專屬檢測 */
+  if(q.category==='grammar'){
+    if(q.id===71||q.id===72){
+      if(!/\bthat\b/.test(low)){ gramErr=true; gramMsg='⚠️ 本題請寫出 that 引導的名詞子句：S + V/be + adj. + that + S + V。'; }
+    } else if(q.id===73){
+      const c=(low.match(/\bthat\b/g)||[]).length;
+      if(c<2 || !/\band\b/.test(low)){
+        gramErr=true; gramMsg='⚠️ 兩個名詞子句以 and 連接時，第二個 that 不可省略，請寫出「that ... and that ...」。';
+      }
+    } else if(q.id===74){
+      if(!/\b(look|looks|looked|taste|tastes|tasted|smell|smells|smelled|smelt|sound|sounds|sounded|feel|feels|felt)\b/.test(low)){
+        gramErr=true; gramMsg='⚠️ 請使用感官動詞 look / taste / smell / sound / feel，後面直接接形容詞喔！';
+      } else if(/\b(look|looks|looked|taste|tastes|tasted|smell|smells|smelled|sound|sounds|sounded|feel|feels|felt)\s+like\b/.test(low)){
+        gramErr=true; gramMsg='⚠️ 本題要「感官動詞 + 形容詞」，不要加 like（加 like 是下一個句型喔）。';
+      }
+    } else if(q.id===75){
+      if(!/\b(look|looks|looked|taste|tastes|tasted|smell|smells|smelled|smelt|sound|sounds|sounded|feel|feels|felt)\s+like\b/.test(low)){
+        gramErr=true; gramMsg='⚠️ 本題要「感官動詞 + like + 名詞」，例如 It looks like cotton.';
+      }
+    }
+  }
+
+  const local=localCorrect(raw,q.target);
+  let res={corrected:local.corrected,explanation:local.explanation,notes:(local.notes||[]).slice()};
+
+  /* ===== AI + 離線雙保險 ===== */
+  const ai=await requestClaudeCorrection(raw,q);
+  if(ai && ai.corrected){
+    const recheck=smartRevise(ai.corrected);
+    res.corrected=recheck.corrected;
+    res.notes=[];
+    if(ai.explanation) res.notes.push(ai.explanation);
+    recheck.notes.forEach(n=>{ if(res.notes.indexOf(n)<0) res.notes.push(n); });
+    res.explanation=res.notes.length?res.notes.join('\u3000'):'句子已符合文法常規！';
+  }
+
+  if(res.notes && res.notes.length){ gramErr=true; gramMsg='⚠️ '+res.notes[0]; }
+
+  /* 只要修正版與原句不同，一律判定需要修正，不給讚美 */
+  if(normalizeSentence(res.corrected)!==normalizeSentence(raw)){
+    gramErr=true;
+    if(!res.notes.length) res.notes.push('句子在文法或用字上仍需微調，請對照右側的 AI 智慧修正版本。');
+    gramMsg='⚠️ '+res.notes[0];
+    res.explanation=res.notes.join('\u3000');
+  }
+
+  const correct = !spellErr && !gramErr && !short && !missing.length;
+
+  setTimeout(()=>{
+    document.getElementById('loading').classList.add('hidden');
+
+    const ds=document.getElementById('d-spell'), dg=document.getElementById('d-gram'), dt=document.getElementById('d-tense');
+    if(spellErr){ spellMsg=`拼字好像有誤喔！請檢查搭配詞 "${q.target}" 的拼法。`; ds.className='dbox bad'; } else ds.className='dbox ok';
+    dg.className = gramErr ? 'dbox bad' : 'dbox ok';
+    if(short||missing.length){
+      tenseMsg = short ? '⚠️ 句子長度偏短，建議擴充結構使其更完整。'
+                       : `⚠️ 似乎缺少關鍵字組：[${missing.join('、')}]`;
+      dt.className='dbox bad';
+    } else dt.className='dbox ok';
+    document.getElementById('d-spell-msg').textContent=spellMsg;
+    document.getElementById('d-gram-msg').textContent=gramMsg;
+    document.getElementById('d-tense-msg').textContent=tenseMsg;
+
+    let delta;
+    if(correct){
+      delta=SCORE_CORRECT; roundScore+=SCORE_CORRECT; totalScore+=SCORE_CORRECT;
+      document.getElementById('fb-emoji').textContent='🎉';
+      document.getElementById('fb-title').textContent=shuffle(['Excellent job!','Wow! Amazing sentence!','You nailed it!','Beautiful grammar!'])[0];
+      document.getElementById('fb-text').textContent=`太棒了！Kahoot! 得分 +200！你成功運用了「${q.target}」，結構完整，時態與人稱都完美契合！`;
+      document.getElementById('fb-delta').textContent='+200 分 🎯';
+      document.getElementById('fb-delta').className='delta plus pop';
+      fireworks();
+    }else{
+      delta=-SCORE_PENALTY; roundScore=Math.max(0,roundScore-SCORE_PENALTY); totalScore=Math.max(0,totalScore-SCORE_PENALTY);
+      document.getElementById('fb-emoji').textContent='💡';
+      document.getElementById('fb-title').textContent='別灰心！我們來做點小修正';
+      document.getElementById('fb-text').textContent='這一題倒扣 50 分，但別擔心！請參考上方診斷明細與修改建議微調。錯誤是進步的最佳途徑，下一題把分數賺回來！';
+      document.getElementById('fb-delta').textContent='−50 分 💧';
+      document.getElementById('fb-delta').className='delta minus pop';
+    }
+
+    const rs=document.getElementById('s-round-score'), ts=document.getElementById('s-total');
+    rs.textContent=roundScore; ts.textContent=totalScore;
+    rs.classList.remove('pop'); ts.classList.remove('pop'); void rs.offsetWidth;
+    rs.classList.add('pop'); ts.classList.add('pop');
+
+    document.getElementById('cmp-user').textContent=raw;
+    document.getElementById('cmp-fix').innerHTML=highlight(res.corrected,q.target);
+    document.getElementById('cmp-model').innerHTML=highlight(q.model_answer,q.target);
+    const sug=document.getElementById('cmp-sug');
+    if(!correct&&res.explanation){ sug.textContent='💡 修改建議：'+res.explanation; sug.classList.remove('hidden'); }
+    else sug.classList.add('hidden');
+
+    document.getElementById('btn-next').textContent = qIdx<9 ? '下一題 ➡️' : '🏆 查看本輪結算結果';
+
+    report.push({word:q.word,target:q.target,target_ch:q.target_ch,userAnswer:raw,
+      corrected:res.corrected,explanation:res.explanation,model:q.model_answer,correct:correct,delta:delta});
+
+    const fb=document.getElementById('feedback');
+    fb.classList.remove('hidden');
+    fb.scrollIntoView({behavior:'smooth',block:'start'});
+  },120);
+}
+
+function highlight(s,t){
+  if(!s) return '';
+  const core=t.replace(/\+|\.\.\.|sth\.|sb\.|one's|\//g,' ').replace(/\s+/g,' ').trim();
+  const esc=core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(!esc) return s;
+  try{ return s.replace(new RegExp('('+esc+')','gi'),'<mark>$1</mark>'); }catch(e){ return s; }
+}
+
+function nextQuestion(){
+  if(qIdx<9){ qIdx++; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else showReview();
+}
+
+function showReview(){
+  qIdx=10;
+  document.getElementById('section-practice').classList.add('hidden');
+  document.getElementById('section-review').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('r-score').textContent=`${roundScore} / ${ROUND_MAX}`;
+  document.getElementById('r-total').textContent=totalScore;
+
+  let grade,sug;
+  if(roundScore>=1800){
+    grade='🥇 簡直是英語寫作大師！Kahoot! 排行榜第一名非你莫屬！';
+    sug='你的句型結構豐富、文法無懈可擊，對搭配詞的掌握度極高。就像 Firsts in Life 裡的主角一樣，勇敢踏出第一步就會發現自己遠比想像中厲害。請在週記或大考作文中大膽寫出這樣的漂亮長句！';
+  }else if(roundScore>=1200){
+    grade='🥈 表現良好，用字精準！';
+    sug='你造句的用字很貼切，大部分句子都能完美融入關鍵搭配詞。稍微留意動詞時態與主詞單複數，下一次一定能拿滿分 2000 分！';
+  }else{
+    grade='🌱 繼續加油，錯誤是成功的養分！';
+    sug='別氣餒！人生的每個 first 一開始都不完美——crash and burn 之後才會有 memorable 的成長。建議多利用發音功能聽幾次課文例句，並留意系統的【修改建議】喔！';
+  }
+  document.getElementById('r-grade').textContent=grade;
+  document.getElementById('r-sug').textContent=sug;
+
+  const weak=document.getElementById('r-weak'); weak.innerHTML='';
+  const wrong=report.filter(r=>!r.correct);
+  if(!wrong.length) weak.innerHTML='<li style="color:#15803D;font-weight:900">🎉 太強了！本輪沒有需要加強的搭配詞！</li>';
+  else wrong.forEach(r=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<b style="color:#DB2777">${r.target}</b>（${r.target_ch}）— <span style="font-size:12px;color:var(--coffeeL)">原單字：${r.word}</span>`;
+    weak.appendChild(li);
+  });
+
+  const list=document.getElementById('r-list'); list.innerHTML='';
+  report.forEach((r,i)=>{
+    const d=document.createElement('div');
+    d.className='rev '+(r.correct?'good':'warn');
+    d.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <b>第 ${i+1} 題：${r.word}</b>
+        <span class="delta ${r.correct?'plus':'minus'}">${r.correct?'正確 +200 🥳':'需要修正 −50 💡'}</span>
+      </div>
+      <p style="font-size:13px;font-weight:700;margin:8px 0;">目標：<b>${r.target}</b>（${r.target_ch}）</p>
+      <div class="box" style="background:#fff"><b style="color:#DB2777">💖 你的回答：</b><p>${r.userAnswer||'（未填寫）'}</p></div>
+      <div class="box" style="background:#fff"><b style="color:#15803D">✨ AI 智慧修正版：</b><p>${highlight(r.corrected,r.target)}</p>
+        ${!r.correct&&r.explanation?`<p style="font-size:12.5px;background:#FCE7F3;border-radius:10px;padding:8px;margin-top:6px;line-height:1.8;">💡 建議：${r.explanation}</p>`:''}</div>
+      <div class="box" style="background:#fff"><b style="color:#1D4ED8">📘 課堂參考範例：</b><p style="font-style:italic">${highlight(r.model,r.target)}</p></div>`;
+    list.appendChild(d);
+  });
+}
+
+function endSession(){ showToast(`🌸 謝謝你的參與！你的累計總分是 ${totalScore} 分。我們下次見！`); }
+
+function startNextRound(){
+  if(currentRound>=5){
+    showToast('🔔 5 個輪次已圓滿完成！題庫即將全面重置，再陪你複習一次喔！');
+    currentRound=1; testedColl=[]; testedPat=[];
+  } else currentRound++;
+  qIdx=0; roundScore=0; report=[];
+  setupRound(); renderQuestion();
+  document.getElementById('section-review').classList.add('hidden');
+  document.getElementById('section-practice').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast(`🎉 開始第 ${currentRound} 輪的練習，累計總分繼續累加，加油！`);
+}
+
+let toastTimer=null;
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ t.style.display='none'; },3500);
+}
+
+/* ========== 煙火 ========== */
+const canvas=document.getElementById('fireworksCanvas');
+const ctx=canvas?canvas.getContext('2d'):null;
+let particles=[], running=false;
+class P{
+  constructor(x,y,c){ this.x=x;this.y=y;this.c=c;this.s=Math.random()*4+3;
+    this.vx=Math.random()*6-3;this.vy=Math.random()*6-3;this.g=0.08;this.a=1;
+    this.d=Math.random()*0.015+0.01; }
+  update(){ this.vy+=this.g; this.x+=this.vx; this.y+=this.vy; this.a-=this.d; }
+  draw(){ ctx.save(); ctx.globalAlpha=Math.max(0,this.a); ctx.fillStyle=this.c;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+}
+function fireworks(){
+  if(!ctx) return;
+  const cols=['#E2F1FF','#F3E8FF','#FCE7F3','#FEF9C3','#A7F3D0','#BFDBFE'];
+  const x=Math.random()*canvas.width, y=Math.random()*(canvas.height*0.5)+canvas.height*0.2;
+  for(let i=0;i<60;i++) particles.push(new P(x,y,cols[Math.floor(Math.random()*cols.length)]));
+  if(!running){ running=true; animate(); }
+}
+function animate(){
+  if(!ctx) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!particles.length){ running=false; return; }
+  for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(); if(particles[i].a<=0) particles.splice(i,1); }
+  requestAnimationFrame(animate);
+}
+
+/* ========== 初始化 ========== */
+window.addEventListener('load',()=>{
+  renderCard(); setupRound(); renderQuestion();
+  if(canvas){ canvas.width=innerWidth; canvas.height=innerHeight;
+    addEventListener('resize',()=>{ canvas.width=innerWidth; canvas.height=innerHeight; }); }
+  const s=getSynth();
+  if(s){
+    try{
+      refreshVoices();
+      s.onvoiceschanged=refreshVoices;
+      setTimeout(refreshVoices,300);
+      setTimeout(refreshVoices,1200);
+    }catch(e){}
+  }
+});
+</script>
+</body>
+</html>
